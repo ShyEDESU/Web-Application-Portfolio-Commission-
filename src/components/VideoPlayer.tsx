@@ -125,6 +125,7 @@ export function VideoPlayer({ src, title }: VideoPlayerProps) {
       ref={containerRef}
       className={`studio-video-player ${isFullscreen ? 'is-fullscreen' : ''}`}
       onMouseMove={scheduleHudHide}
+      onPointerDown={scheduleHudHide}
       onMouseLeave={() => {
         if (isPlaying) setHudVisible(false);
       }}

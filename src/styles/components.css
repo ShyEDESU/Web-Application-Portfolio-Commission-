@@ -743,7 +743,7 @@
 
 .studio-modal {
   width: min(1080px, 100%);
-  max-height: 92vh;
+  max-height: 92dvh;
   overflow: hidden;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-strong);
@@ -854,7 +854,7 @@
 
 .studio-video-element {
   width: 100%;
-  max-height: min(62vh, 500px);
+  max-height: min(58dvh, 500px);
   display: block;
   object-fit: contain;
   cursor: pointer;
@@ -1197,7 +1197,7 @@
 
 .contact-drawer {
   width: min(490px, 100%);
-  height: 100%;
+  height: 100dvh;
   overflow-y: auto;
   background: var(--bg-elevated);
   border-left: 1px solid var(--border-strong);
@@ -1353,8 +1353,56 @@
   box-shadow: 0 14px 35px rgba(0, 0, 0, 0.5);
 }
 
+@media (hover: none) {
+  .card-open-hint {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 780px) {
   .modal-details-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .search-box {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .overlay-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .studio-modal {
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+
+  .modal-topbar {
+    padding: 0.75rem 1rem;
+  }
+
+  .modal-details-grid {
+    padding: 1.15rem 1rem 1.5rem;
+    gap: 1.25rem;
+  }
+
+  .studio-video-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    justify-content: center;
   }
 }

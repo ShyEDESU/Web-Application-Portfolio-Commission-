@@ -134,7 +134,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: '03',
-    slug: 'Lngshot-beep-beep',
+    slug: 'ingshot-beep-beep',
     title: 'Lngshot — Beep Beep',
     subtitle: 'High-energy kinetic motion & compositing edit',
     discipline: 'motion',

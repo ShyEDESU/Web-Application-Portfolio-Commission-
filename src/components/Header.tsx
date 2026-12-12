@@ -1,4 +1,5 @@
-import { Mail, Pause, Play, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { useState } from 'react';
+import { Mail, Menu, Pause, Play, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { ARTIST_PROFILE } from '../data/portfolio';
 import type { AudioStateSnapshot } from '../engines/audioEngine';
 
@@ -23,6 +24,8 @@ export function Header({
   onOpenPlayingTrack,
   onOpenContact,
 }: HeaderProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   return (
     <header className="site-header">
       <div className="container header-inner">
@@ -34,7 +37,7 @@ export function Header({
               className="brand-logo-img"
             />
           </span>
-          <span>
+          <span className="brand-text">
             {ARTIST_PROFILE.name}{' '}
             <span className="brand-sub">/ MULTIMEDIA</span>
           </span>
@@ -104,12 +107,57 @@ export function Header({
             <Sparkles size={16} />
           </button>
 
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenContact}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm header-inquire-btn"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenContact();
+            }}
+          >
             <Mail size={14} />
-            <span>Inquire</span>
+            <span className="header-inquire-label">Inquire</span>
+          </button>
+
+          <button
+            type="button"
+            className="icon-btn mobile-menu-toggle"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
         </div>
       </div>
+
+      {mobileMenuOpen && (
+        <nav className="mobile-nav-panel" aria-label="Mobile navigation">
+          <div className="container mobile-nav-links">
+            <a
+              href="#work"
+              className="mobile-nav-link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Selected Works
+            </a>
+            <a
+              href="#about"
+              className="mobile-nav-link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Practice &amp; Skillsets
+            </a>
+            <a
+              href="#contact"
+              className="mobile-nav-link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Contact &amp; Channels
+            </a>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }
