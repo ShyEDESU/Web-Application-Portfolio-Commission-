@@ -1,10 +1,12 @@
-import { Sparkles, Pause, Play, Mail } from 'lucide-react';
+import { Mail, Pause, Play, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { ARTIST_PROFILE } from '../data/portfolio';
 import type { AudioStateSnapshot } from '../engines/audioEngine';
 
 interface HeaderProps {
   motionEnabled: boolean;
   onToggleMotion: () => void;
+  sfxEnabled: boolean;
+  onToggleSfx: () => void;
   audioState: AudioStateSnapshot;
   onToggleAudio: () => void;
   onOpenPlayingTrack: () => void;
@@ -14,6 +16,8 @@ interface HeaderProps {
 export function Header({
   motionEnabled,
   onToggleMotion,
+  sfxEnabled,
+  onToggleSfx,
   audioState,
   onToggleAudio,
   onOpenPlayingTrack,
@@ -74,6 +78,19 @@ export function Header({
               </span>
             </div>
           )}
+
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onToggleSfx}
+            title={sfxEnabled ? 'Mute UI click sounds' : 'Enable UI click sounds'}
+            aria-label={sfxEnabled ? 'Mute UI click sounds' : 'Enable UI click sounds'}
+            aria-pressed={sfxEnabled}
+            data-sfx-toggle="true"
+            style={{ color: sfxEnabled ? 'var(--accent-mint)' : 'var(--text-muted)' }}
+          >
+            {sfxEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          </button>
 
           <button
             type="button"

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowUpRight, Check, Copy, Send, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Mail, Send, X } from 'lucide-react';
 import { ARTIST_PROFILE } from '../data/portfolio';
 import { SocialIcon } from './SocialIcon';
 
@@ -26,18 +26,24 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
   const [brief, setBrief] = useState('');
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedBrief, setCopiedBrief] = useState(false);
 
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
 
-  if (!open) return null;
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
 
   const toggleScope = (scope: string) => {
     setSelectedScopes((prev) =>
@@ -45,33 +51,67 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
     );
   };
 
+  const formattedBriefText = [
+    `Project Inquiry for ${ARTIST_PROFILE.name}`,
+    `From: ${name.trim()} (${email.trim()})`,
+    `Scope: ${selectedScopes.join(', ') || 'General Multimedia'}`,
+    `Timeline: ${timeline}`,
+    '',
+    'Brief:',
+    brief.trim(),
+  ].join('\n');
+
+  const mailtoHref = `mailto:${ARTIST_PROFILE.email}?subject=${encodeURIComponent(
+    `Project Inquiry — ${name.trim() || 'New Client'}`
+  )}&body=${encodeURIComponent(formattedBriefText)}`;
+
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(ARTIST_PROFILE.email);
-      setCopied(true);
+      setCopiedEmail(true);
       onNotify(`Copied ${ARTIST_PROFILE.email} to clipboard`);
-      window.setTimeout(() => setCopied(false), 2000);
+      window.setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
       onNotify(`Email: ${ARTIST_PROFILE.email}`);
     }
   };
 
+  const handleCopyBrief = async () => {
+    try {
+      await navigator.clipboard.writeText(formattedBriefText);
+      setCopiedBrief(true);
+      onNotify('Formatted brief copied — ready to paste into DM or email');
+      window.setTimeout(() => setCopiedBrief(false), 2200);
+    } catch {
+      onNotify('Select and copy the brief text manually.');
+    }
+  };
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !email.includes('@') || !brief.trim()) {
-      setError('Please fill in your name, a valid email address, and a short project brief.');
+    if (!name.trim()) {
+      setError('Please enter your name or studio.');
+      return;
+    }
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+    if (!brief.trim()) {
+      setError('Please include a short description of your project.');
       return;
     }
     setError('');
     setSubmitted(true);
-    onNotify('Inquiry prepared — thank you for reaching out.');
+    onNotify('Inquiry ready — send via email app or copy for DM.');
   };
 
   return (
     <div
-      className="drawer-backdrop"
+      className={`drawer-backdrop ${open ? 'is-open' : ''}`}
       role="dialog"
       aria-modal="true"
+      aria-hidden={!open}
       aria-labelledby="contact-drawer-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -97,18 +137,7 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
           </button>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '0.75rem',
-            padding: '0.8rem 0.95rem',
-            borderRadius: 'var(--radius-sm)',
-            border: '1px solid var(--border-subtle)',
-            background: 'var(--bg-surface)',
-          }}
-        >
+        <div className="drawer-email-box">
           <div>
             <div className="spec-label">Direct Studio Email</div>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.86rem' }}>
@@ -116,8 +145,8 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
             </div>
           </div>
           <button type="button" className="btn btn-secondary btn-sm" onClick={handleCopyEmail}>
-            {copied ? <Check size={14} /> : <Copy size={14} />}
-            <span>{copied ? 'Copied' : 'Copy'}</span>
+            {copiedEmail ? <Check size={14} /> : <Copy size={14} />}
+            <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
 
@@ -130,8 +159,7 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
                 href={s.href}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="choice-chip"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}
+                className="choice-chip social-chip"
                 title={`${s.label} (${s.note})`}
               >
                 <SocialIcon platform={s.platform} size={13} />
@@ -143,45 +171,44 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
         </div>
 
         {submitted ? (
-          <div
-            style={{
-              padding: '1.4rem',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid rgba(94, 234, 212, 0.35)',
-              background: 'var(--accent-mint-dim)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.75rem',
-            }}
-          >
-            <h3 style={{ color: 'var(--accent-mint)' }}>Brief Logged</h3>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-primary)' }}>
-              Thanks, <strong>{name}</strong>. Your {selectedScopes.join(', ') || 'multimedia'} inquiry
-              for a <strong>{timeline}</strong> timeline is ready. You can also send directly via{' '}
-              <a
-                href={`mailto:${ARTIST_PROFILE.email}?subject=${encodeURIComponent(
-                  `Project Inquiry from ${name}`
-                )}&body=${encodeURIComponent(
-                  `Disciplines: ${selectedScopes.join(', ')}\nTimeline: ${timeline}\n\n${brief}`
-                )}`}
-                style={{ color: 'var(--accent-mint)', textDecoration: 'underline' }}
-              >
-                your email client
-              </a>
-              .
+          <div className="inquiry-success-card">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+              <h3 style={{ color: 'var(--accent-mint)' }}>Inquiry Ready to Send</h3>
+              <span className="tag-chip">{timeline}</span>
+            </div>
+
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+              Send this brief directly in your email app or copy it to DM CJ on Instagram:
             </p>
+
+            <pre className="inquiry-preview-box">{formattedBriefText}</pre>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
+              <a href={mailtoHref} className="btn btn-primary btn-sm">
+                <Mail size={14} />
+                <span>Open in Email App</span>
+              </a>
+
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={handleCopyBrief}
+              >
+                {copiedBrief ? <Check size={14} /> : <Copy size={14} />}
+                <span>{copiedBrief ? 'Brief Copied' : 'Copy Brief for DM'}</span>
+              </button>
+            </div>
+
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
-              style={{ alignSelf: 'flex-start' }}
+              className="btn btn-ghost btn-sm"
+              style={{ alignSelf: 'flex-start', marginTop: '0.25rem' }}
               onClick={() => {
                 setSubmitted(false);
-                setName('');
-                setEmail('');
-                setBrief('');
+                setCopiedBrief(false);
               }}
             >
-              Send Another Brief
+              Edit Inquiry Details
             </button>
           </div>
         ) : (
@@ -193,32 +220,42 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
             <div className="form-field">
               <span className="form-label">Medium / Scope</span>
               <div className="chip-select-group">
-                {SCOPES.map((scope) => (
-                  <button
-                    key={scope}
-                    type="button"
-                    className={`choice-chip ${selectedScopes.includes(scope) ? 'selected' : ''}`}
-                    onClick={() => toggleScope(scope)}
-                  >
-                    {scope}
-                  </button>
-                ))}
+                {SCOPES.map((scope) => {
+                  const isSelected = selectedScopes.includes(scope);
+                  return (
+                    <button
+                      key={scope}
+                      type="button"
+                      aria-pressed={isSelected}
+                      className={`choice-chip ${isSelected ? 'selected' : ''}`}
+                      onClick={() => toggleScope(scope)}
+                    >
+                      {isSelected && <Check size={12} />}
+                      <span>{scope}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             <div className="form-field">
               <span className="form-label">Estimated Timeline</span>
               <div className="chip-select-group">
-                {TIMELINES.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    className={`choice-chip ${timeline === item ? 'selected' : ''}`}
-                    onClick={() => setTimeline(item)}
-                  >
-                    {item}
-                  </button>
-                ))}
+                {TIMELINES.map((item) => {
+                  const isSelected = timeline === item;
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      aria-pressed={isSelected}
+                      className={`choice-chip ${isSelected ? 'selected' : ''}`}
+                      onClick={() => setTimeline(item)}
+                    >
+                      {isSelected && <Check size={12} />}
+                      <span>{item}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -232,7 +269,10 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
                 className="form-input"
                 placeholder="Alex Rivera"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (error) setError('');
+                }}
               />
             </div>
 
@@ -246,7 +286,10 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
                 className="form-input"
                 placeholder="alex@studio.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (error) setError('');
+                }}
               />
             </div>
 
@@ -258,17 +301,24 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
                 id="contact-brief"
                 rows={4}
                 className="form-textarea"
-                placeholder="Tell me about the concept, exhibition/platform, and mood..."
+                placeholder="Tell me about the concept, video/artwork style, and references..."
                 value={brief}
-                onChange={(e) => setBrief(e.target.value)}
+                onChange={(e) => {
+                  setBrief(e.target.value);
+                  if (error) setError('');
+                }}
               />
             </div>
 
-            {error && <p className="form-error">{error}</p>}
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
 
             <button type="submit" className="btn btn-primary" style={{ marginTop: '0.25rem' }}>
               <Send size={15} />
-              <span>Prepare Inquiry</span>
+              <span>Prepare &amp; Send Inquiry</span>
             </button>
           </form>
         )}

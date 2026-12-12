@@ -79,13 +79,13 @@ export function WorkArchive({
         <div className="section-header">
           <Reveal>
             <div>
-              <div className="section-kicker">Featured Work · 2026</div>
-              <h2 className="section-title">Selected Showcase</h2>
+              <div className="section-kicker">Selected Works · 2026</div>
+              <h2 className="section-title">Motion &amp; Visual Showcase</h2>
             </div>
           </Reveal>
           <Reveal delayMs={90}>
             <p className="section-subtitle">
-              Click the showcase card to launch the Studio Video Player and view
+              Click any showcase card to launch the Studio Player and view
               production details.
             </p>
           </Reveal>
@@ -95,7 +95,9 @@ export function WorkArchive({
           <Reveal delayMs={120}>
             <div className="archive-controls">
               <div className="filter-pills" role="tablist" aria-label="Filter works by medium">
-                {DISCIPLINES.map((disc) => (
+                {DISCIPLINES.filter(
+                  (disc) => disc.id === 'all' || disciplineCounts[disc.id] > 0
+                ).map((disc) => (
                   <button
                     key={disc.id}
                     type="button"

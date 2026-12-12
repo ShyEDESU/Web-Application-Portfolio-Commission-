@@ -24,7 +24,7 @@ Crafted for **CJ** — a Multimedia Artist working across **Adobe After Effects*
 ## What This Website Does (Features)
 
 - **Dark Studio Theme ("Nocturne Studio"):** Sleek obsidian dark mode (`#08090C`) with electric mint (`#5EEAD4`) and amber (`#F59E0B`) accents, smooth scroll-reveal text transitions, and responsive layouts for desktop and mobile.
-- **Interactive Hero Backdrop:** A 60fps particle and wave field (`HeroCanvas.tsx`) that reacts to mouse movement and audio playback, with a header button to pause/resume ambient motion.
+- **Interactive Hero Backdrop & Tactile UI Click Sounds:** A 60fps particle and wave field (`HeroCanvas.tsx`) plus subtle Web Audio tactile click/open/close sound effects (`sfxEngine.ts`) across the entire site—with dedicated header buttons to mute UI sounds or pause ambient motion anytime.
 - **Playable Video Showcases with Timestamp Thumbnails:** Drop any `.mp4` motion edit into `public/assets/video/` and choose the exact second (`thumbnailTimeSec`) to use as its card thumbnail—no manual thumbnail exporting required (or supply a custom `thumbnailUrl` image anytime).
 - **Filterable & Searchable Work Grid:** Filter works by category (`All Works`, `Motion & Video`, `Visual & Stills`, `Interactive / Code`, `Audio & Sound`), search with `/`, and share direct links to any project via `#work/<slug>`.
 - **Studio Lightbox Modal (`MediaModal.tsx`):**
@@ -69,7 +69,9 @@ CJ Multimedia Web App Portfolio/
 ├── public/
 │   └── assets/
 │       ├── video/                      # DROP YOUR .mp4 / .webm VIDEOS HERE
-│       │   └── NewJeans - New Jeans.mp4
+│       │   ├── NewJeans - New Jeans.mp4
+│       │   ├── Meovv - burningup.mp4
+│       │   └── ingshot - beepbeep.mp4
 │       ├── images/                     # DROP YOUR LOGO & ARTWORK IMAGES HERE
 │       │   └── CJLogo.png
 │       └── audio/                      # DROP YOUR .mp3 / .wav TRACKS HERE
@@ -81,7 +83,8 @@ CJ Multimedia Web App Portfolio/
     ├── data/
     │   └── portfolio.ts                # ★ EDIT THIS FILE for bio, socials, and projects
     ├── engines/
-    │   └── audioEngine.ts              # Built-in Web Audio synth & spectrum analyzer
+    │   ├── audioEngine.ts              # Built-in Web Audio synth & spectrum analyzer
+    │   └── sfxEngine.ts                # Tactile Web Audio UI click, open & close sound effects
     ├── styles/
     │   ├── tokens.css                  # Theme colors & font definitions
     │   ├── base.css                    # Base page reset & reduced-motion rules
@@ -94,7 +97,7 @@ CJ Multimedia Web App Portfolio/
         ├── ContactDrawer.tsx           # Commission inquiry drawer & copy-email button
         ├── Footer.tsx                  # 3-column studio footer & back-to-top link
         ├── GenerativeStage.tsx         # Interactive canvas visuals with Tempo/Turbulence/Hue sliders
-        ├── Header.tsx                  # Sticky top bar, logo, Now-Playing pill & motion toggle
+        ├── Header.tsx                  # Sticky top bar, logo, sound/motion toggles & Inquire CTA
         ├── HeroCanvas.tsx              # Interactive background particle/wave animation
         ├── HeroSection.tsx             # Hero headline, CTA buttons & software strip
         ├── MediaModal.tsx              # Lightbox popup when clicking any project card

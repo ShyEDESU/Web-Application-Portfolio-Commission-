@@ -10,6 +10,7 @@ import { Reveal } from './components/Reveal';
 import { WorkArchive } from './components/WorkArchive';
 import { PROJECTS } from './data/portfolio';
 import { audioEngine, type AudioStateSnapshot } from './engines/audioEngine';
+import { sfxEngine } from './engines/sfxEngine';
 import type { DisciplineId, ProjectItem } from './types/portfolio';
 
 function parseHashProject(): ProjectItem | null {
@@ -24,6 +25,10 @@ export function App() {
     if (typeof window === 'undefined') return true;
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
+  const [sfxEnabled, setSfxEnabled] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.localStorage.getItem('cj-ui-sfx') !== 'false';
+  });
   const [activeDiscipline, setActiveDiscipline] = useState<DisciplineId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(() =>
@@ -37,6 +42,35 @@ export function App() {
 
   useEffect(() => {
     return audioEngine.subscribe(setAudioState);
+  }, []);
+
+  useEffect(() => {
+    sfxEngine.setEnabled(sfxEnabled);
+    try {
+      window.localStorage.setItem('cj-ui-sfx', String(sfxEnabled));
+    } catch {
+      // Ignore storage failures in private browsing
+    }
+  }, [sfxEnabled]);
+
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      // Let the SFX toggle button handle its own feedback cleanly
+      if (target.closest('[data-sfx-toggle="true"]')) return;
+      // Avoid playing click SFX directly over active video playback surface
+      if (target.closest('.studio-video-element')) return;
+
+      const isInteractive = Boolean(
+        target.closest('button, a, input, textarea, select, [role="tab"], [role="button"]')
+      );
+      sfxEngine.playClick(isInteractive);
+    };
+
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    return () => window.removeEventListener('pointerdown', onPointerDown);
   }, []);
 
   useEffect(() => {
@@ -55,11 +89,13 @@ export function App() {
   }, []);
 
   const openProject = useCallback((project: ProjectItem) => {
+    sfxEngine.playOpen();
     setSelectedProject(project);
     window.history.replaceState(null, '', `#work/${project.slug}`);
   }, []);
 
   const closeProject = useCallback(() => {
+    sfxEngine.playClose();
     setSelectedProject(null);
     if (window.location.hash.startsWith('#work/')) {
       window.history.replaceState(null, '', '#work');
@@ -111,17 +147,33 @@ export function App() {
             return next;
           });
         }}
+        sfxEnabled={sfxEnabled}
+        onToggleSfx={() => {
+          setSfxEnabled((prev) => {
+            const next = !prev;
+            sfxEngine.setEnabled(next);
+            if (next) sfxEngine.playOpen();
+            showToast(next ? 'UI click sounds enabled' : 'UI click sounds muted');
+            return next;
+          });
+        }}
         audioState={audioState}
         onToggleAudio={handleToggleHeaderAudio}
         onOpenPlayingTrack={handleOpenPlayingTrack}
-        onOpenContact={() => setContactOpen(true)}
+        onOpenContact={() => {
+          sfxEngine.playOpen();
+          setContactOpen(true);
+        }}
       />
 
       <main>
         <HeroSection
           motionEnabled={motionEnabled}
           onWatchFeatured={handleWatchFeatured}
-          onOpenContact={() => setContactOpen(true)}
+          onOpenContact={() => {
+            sfxEngine.playOpen();
+            setContactOpen(true);
+          }}
         />
 
         <WorkArchive
@@ -150,7 +202,10 @@ export function App() {
                   <button
                     type="button"
                     className="btn btn-primary"
-                    onClick={() => setContactOpen(true)}
+                    onClick={() => {
+                      sfxEngine.playOpen();
+                      setContactOpen(true);
+                    }}
                   >
                     <span>Open Commission Brief</span>
                     <ArrowUpRight size={16} />
@@ -162,7 +217,12 @@ export function App() {
         </section>
       </main>
 
-      <Footer onOpenContact={() => setContactOpen(true)} />
+      <Footer
+        onOpenContact={() => {
+          sfxEngine.playOpen();
+          setContactOpen(true);
+        }}
+      />
 
       <MediaModal
         project={selectedProject}
@@ -174,7 +234,10 @@ export function App() {
 
       <ContactDrawer
         open={contactOpen}
-        onClose={() => setContactOpen(false)}
+        onClose={() => {
+          sfxEngine.playClose();
+          setContactOpen(false);
+        }}
         onNotify={showToast}
       />
 
