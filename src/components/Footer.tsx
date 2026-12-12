@@ -64,15 +64,17 @@ export function Footer({ onOpenContact }: FooterProps) {
                   Commission a Project
                 </button>
               </li>
-              <li>
-                <a
-                  href={`mailto:${ARTIST_PROFILE.email}`}
-                  className="footer-nav-link footer-email-link"
-                >
-                  <Mail size={13} aria-hidden="true" />
-                  <span>{ARTIST_PROFILE.email}</span>
-                </a>
-              </li>
+              {ARTIST_PROFILE.email && (
+                <li>
+                  <a
+                    href={`mailto:${ARTIST_PROFILE.email}`}
+                    className="footer-nav-link footer-email-link"
+                  >
+                    <Mail size={13} aria-hidden="true" />
+                    <span>{ARTIST_PROFILE.email}</span>
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
 

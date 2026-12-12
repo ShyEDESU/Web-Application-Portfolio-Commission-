@@ -9,7 +9,8 @@ export const ARTIST_PROFILE: ArtistProfile = {
     'Motion graphics, digital artworks, and edits crafted with Adobe After Effects, Photoshop, Premiere, and Blender.',
   location: 'Manila · Working Worldwide',
   availability: 'Open for Commissions · Q1–Q2',
-  email: 'hello@cjstudio.art',
+  // Optional: add CJ's real email here (e.g. 'cj@gmail.com') to show email & mailto buttons
+  email: '',
   bio: [
     'Hi welcome to my website! I am CJ, a Multimedia Artist who specialize in creative software such as Adobe After Effects, Photoshop, Adobe Premiere, and Blender. I use these applications to create my motion graphic projects, artworks, and edits.',
     'From kinetic title sequences and atmospheric video edits to 3D renders and layered digital illustrations, each piece is built to blend dark studio mood with tactile visual rhythm.',

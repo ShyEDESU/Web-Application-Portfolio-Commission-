@@ -1,7 +1,7 @@
 # CJ-Kun — Multimedia Artist Portfolio Web App
 
-A dark-themed, interactive multimedia portfolio built with **React 18**, **TypeScript**, **Vite**, **HTML5 Canvas**, and the **Web Audio API**.  
-Crafted for **CJ** — a Multimedia Artist working across **Adobe After Effects**, **Adobe Photoshop**, **Adobe Premiere**, and **Blender** to create motion graphic projects, artworks, and edits.
+A dark-themed, mobile-friendly interactive multimedia portfolio built with **React 18**, **TypeScript**, **Vite**, **HTML5 Canvas**, and the **Web Audio API**.  
+Crafted for **CJ** — a Multimedia Artist working across **Adobe After Effects**, **Adobe Photoshop**, **Adobe Premiere**, and **Blender** to create motion graphic projects, VFX, 3D animations, artworks, and edits.
 
 ---
 
@@ -12,26 +12,25 @@ Crafted for **CJ** — a Multimedia Artist working across **Adobe After Effects*
 3. [Project Folder Map](#project-folder-map)
 4. [Running the Website on Your Computer](#running-the-website-on-your-computer)
 5. [Step-by-Step Guide for CJ (No Coding Experience Needed!)](#step-by-step-guide-for-cj-no-coding-experience-needed)
-   - [How to Add a New Video Edit & Pick Its Thumbnail Timestamp](#a-how-to-add-a-new-video-edit--pick-its-thumbnail-timestamp)
-   - [How to Add Artworks / Photoshop Stills / Blender Renders](#b-how-to-add-artworks--photoshop-stills--blender-renders)
-   - [How to Edit Your Bio, Skillsets, Email, or Social Links](#c-how-to-edit-your-bio-skillsets-email-or-social-links)
-   - [How to Change Your Logo or Browser Tab Title](#d-how-to-change-your-logo-or-browser-tab-title)
-6. [Tech Stack (For Developers)](#tech-stack-for-developers)
-7. [Saving Updates to GitHub & Hosting Live](#saving-updates-to-github--hosting-live)
+   - [A. How to Add a New Video Edit & Pick Its Thumbnail Timestamp](#a-how-to-add-a-new-video-edit--pick-its-thumbnail-timestamp)
+   - [B. How to Add Artworks / Photoshop Stills / Blender Renders](#b-how-to-add-artworks--photoshop-stills--blender-renders)
+   - [C. How to Edit Your Bio, Skillsets, Email, or Social Links](#c-how-to-edit-your-bio-skillsets-email-or-social-links)
+   - [D. How to Change Your Logo, Social Link Preview, or Tab Title](#d-how-to-change-your-logo-social-link-preview-or-tab-title)
+6. [Keyboard Shortcuts](#keyboard-shortcuts)
+7. [Tech Stack (For Developers)](#tech-stack-for-developers)
+8. [Uploading to GitHub & Hosting Live on Vercel](#uploading-to-github--hosting-live-on-vercel)
 
 ---
 
 ## What This Website Does (Features)
 
-- **Dark Studio Theme ("Nocturne Studio"):** Sleek obsidian dark mode (`#08090C`) with electric mint (`#5EEAD4`) and amber (`#F59E0B`) accents, smooth scroll-reveal text transitions, and responsive layouts for desktop and mobile.
-- **Interactive Hero Backdrop & Tactile UI Click Sounds:** A 60fps particle and wave field (`HeroCanvas.tsx`) plus subtle Web Audio tactile click/open/close sound effects (`sfxEngine.ts`) across the entire site—with dedicated header buttons to mute UI sounds or pause ambient motion anytime.
-- **Playable Video Showcases with Timestamp Thumbnails:** Drop any `.mp4` motion edit into `public/assets/video/` and choose the exact second (`thumbnailTimeSec`) to use as its card thumbnail—no manual thumbnail exporting required (or supply a custom `thumbnailUrl` image anytime).
-- **Filterable & Searchable Work Grid:** Filter works by category (`All Works`, `Motion & Video`, `Visual & Stills`, `Interactive / Code`, `Audio & Sound`), search with `/`, and share direct links to any project via `#work/<slug>`.
-- **Studio Lightbox Modal (`MediaModal.tsx`):**
-  - **Video & Motion:** Full-width video player with playback controls and auto-looping, plus real-time interactive canvas stages (`GenerativeStage.tsx`) with live sliders.
-  - **Visuals & Artworks:** Multi-plate viewer (`VisualInspector.tsx`) with `1.75x` zoom, drag-to-pan inspection, and software/camera specs.
-  - **Audio:** Built-in Web Audio synthesizer & frequency visualizer (`AudioVisualizerPlayer.tsx`).
-- **Artist Bio, Social Channels & Commission Drawer:** Distinct cards with custom monochrome vector icons for **Instagram · Mograph Edits (`@cjcjay28`)**, **Instagram · Art (`@cj_art28`)**, **TikTok (`@cjcjay28`)**, and **YouTube (`@cjcjay28`)**, plus a slide-over inquiry form.
+- **Dark Studio Theme ("Nocturne Studio") & Mobile Responsive:** Obsidian dark palette (`#08090C`) with electric mint (`#5EEAD4`) and amber (`#F59E0B`) accents, smooth scroll-reveal text transitions (`Reveal.tsx`), mobile hamburger navigation (`≤ 860px`), and full-screen mobile modals.
+- **Interactive Hero Backdrop & Tactile Click SFX:** A 60fps cursor-reactive particle and wave field (`HeroCanvas.tsx`) paired with Web Audio click/open/close sound effects (`sfxEngine.ts`) across the entire site—with dedicated header icons to mute UI sounds or pause ambient motion anytime.
+- **Playable Video Showcases with Automatic Timestamp Thumbnails:** Drop any `.mp4` edit into `public/assets/video/` and set `thumbnailTimeSec` in `src/data/portfolio.ts`. The app automatically captures a clean still image from that timestamp on an offscreen `<canvas>` (or uses a custom `thumbnailUrl` image if provided).
+- **Custom Dark-Studio Video Player (`VideoPlayer.tsx`):** Clean dark HUD with timeline scrubbing, custom volume control, loop toggle, fullscreen mode, and touch-friendly controls—replacing dated browser controls and preventing unwanted browser popout overlays on thumbnails.
+- **Filterable & Searchable Work Grid:** Automatically shows category filters as new mediums are added, supports instant `/` keyboard search, and creates shareable project links (`#work/<slug>`).
+- **DM-First Inquiry Drawer (`ContactDrawer.tsx`):** Smooth slide-over drawer where clients pick scope & timeline, write a brief, and auto-copy their formatted brief to paste directly into **Instagram DM** (`@cjcjay28` or `@cj_art28`), with optional `mailto:` email support if an email is configured.
+- **Rich Social Link Previews (Open Graph & Twitter Cards):** Configured in `index.html` and `vite.config.ts` so pasting the live Vercel URL into Discord, Messenger, WhatsApp, X, or iMessage automatically shows CJ's logo (`og-logo.png`), title, and artist description.
 
 ---
 
@@ -45,13 +44,13 @@ Everything else in `src/components/` reads from `src/data/portfolio.ts` automati
 
 ```mermaid
 flowchart TD
-    Assets["1. Media Files (public/assets/video, images, audio)"] --> Data["2. Master List (src/data/portfolio.ts)"]
+    Assets["1. Media Files (public/assets/video & images)"] --> Data["2. Master List (src/data/portfolio.ts)"]
     Data --> App["Website Shell (src/App.tsx)"]
-    App --> Cards["Project Cards (Automatic Video Timestamp Thumbnails)"]
+    App --> Cards["Project Cards (Offscreen Canvas Timestamp Thumbnails)"]
     App --> About["About Section (Bio, Software & Skillsets, Social Links)"]
     App --> Footer["Studio Footer (Navigation & Channels)"]
     Cards -->|Visitor Clicks Card| Lightbox["Studio Lightbox Modal"]
-    Lightbox -->|Has videoUrl| VideoPlayer["Plays Your MP4 Video"]
+    Lightbox -->|Has videoUrl| VideoPlayer["Custom Dark-Studio Video Player"]
     Lightbox -->|Has frames/images| ArtViewer["Zoom & Pan Artwork Viewer"]
 ```
 
@@ -61,47 +60,50 @@ flowchart TD
 
 ```text
 CJ Multimedia Web App Portfolio/
-├── index.html                          # Browser tab title ("CJ-Kun") & tab icon (CJLogo.png)
+├── .gitignore                          # Excludes node_modules/, dist/, and local logs from GitHub
+├── index.html                          # Browser tab title ("CJ-Kun"), favicon & Open Graph link preview tags
 ├── package.json                        # App dependencies and run scripts
+├── package-lock.json                   # Locked dependency versions
 ├── tsconfig.json                       # TypeScript settings
-├── vite.config.ts                      # Local dev server & build config
+├── vite.config.ts                      # Vite dev server & Vercel Open Graph origin plugin
 ├── README.md                           # This guide
 ├── public/
 │   └── assets/
+│       ├── README.md                   # Quick reminder on where to place media files
 │       ├── video/                      # DROP YOUR .mp4 / .webm VIDEOS HERE
 │       │   ├── NewJeans - New Jeans.mp4
 │       │   ├── Meovv - burningup.mp4
 │       │   └── ingshot - beepbeep.mp4
-│       ├── images/                     # DROP YOUR LOGO & ARTWORK IMAGES HERE
-│       │   └── CJLogo.png
-│       └── audio/                      # DROP YOUR .mp3 / .wav TRACKS HERE
+│       └── images/                     # DROP YOUR LOGO & ARTWORK IMAGES HERE
+│           ├── CJLogo.png              # Full-res logo (header, about card, footer, favicon)
+│           └── og-logo.png             # 600x600 optimized logo for social link previews
 └── src/
     ├── main.tsx                        # Starts React & loads styles
-    ├── App.tsx                         # Main page layout, modal/drawer state & URL routing
+    ├── App.tsx                         # Main page layout, global click SFX, modal/drawer state & routing
     ├── types/
     │   └── portfolio.ts                # Data structure rules (TypeScript types)
     ├── data/
     │   └── portfolio.ts                # ★ EDIT THIS FILE for bio, socials, and projects
     ├── engines/
-    │   ├── audioEngine.ts              # Built-in Web Audio synth & spectrum analyzer
+    │   ├── audioEngine.ts              # Web Audio synth & spectrum analyzer engine
     │   └── sfxEngine.ts                # Tactile Web Audio UI click, open & close sound effects
     ├── styles/
     │   ├── tokens.css                  # Theme colors & font definitions
     │   ├── base.css                    # Base page reset & reduced-motion rules
-    │   ├── layout.css                  # Header, hero, grids, about & footer layout
-    │   └── components.css              # Cards, modals, buttons, sliders & scroll reveals
+    │   ├── layout.css                  # Header, mobile nav, hero, grids, about & footer layout
+    │   └── components.css              # Cards, modals, custom video HUD, drawers & scroll reveals
     └── components/
         ├── AboutSection.tsx            # Identity badge, bio, skillsets, capabilities & socials
-        ├── ArtworkPlates.tsx           # Video timestamp thumbnails, image previews & SVG plates
+        ├── ArtworkPlates.tsx           # Offscreen canvas video thumbnails, image previews & SVG plates
         ├── AudioVisualizerPlayer.tsx   # Audio player + live frequency bars
-        ├── ContactDrawer.tsx           # Commission inquiry drawer & copy-email button
+        ├── ContactDrawer.tsx           # Animated DM-first commission drawer & auto-copy brief
         ├── Footer.tsx                  # 3-column studio footer & back-to-top link
         ├── GenerativeStage.tsx         # Interactive canvas visuals with Tempo/Turbulence/Hue sliders
-        ├── Header.tsx                  # Sticky top bar, logo, sound/motion toggles & Inquire CTA
+        ├── Header.tsx                  # Sticky top bar, logo, sound/motion toggles, Inquire & mobile menu
         ├── HeroCanvas.tsx              # Interactive background particle/wave animation
         ├── HeroSection.tsx             # Hero headline, CTA buttons & software strip
         ├── MediaModal.tsx              # Lightbox popup when clicking any project card
-        ├── ProjectCard.tsx             # Individual portfolio card
+        ├── ProjectCard.tsx             # Individual portfolio card (with featured single-card layout)
         ├── Reveal.tsx                  # Scroll-reveal fade animation wrapper
         ├── SocialIcon.tsx              # Custom monochrome vector icons (IG, TikTok, YouTube)
         ├── VideoPlayer.tsx             # Custom dark-studio video player (scrub, volume, loop, fullscreen)
@@ -127,7 +129,7 @@ CJ Multimedia Web App Portfolio/
 npm run dev
 ```
 *(Or `npm.cmd run dev` in restricted PowerShell.)*  
-Open **`http://localhost:5173/`** in Chrome or Edge. Any edits you save to `src/data/portfolio.ts` update on screen immediately!
+Open **`http://localhost:5173/`** in your browser. Any edits you save to `src/data/portfolio.ts` update on screen immediately!
 
 ### Check Everything Builds Cleanly (Before Uploading)
 ```bash
@@ -149,31 +151,31 @@ Let's say you exported a new After Effects / Premiere / Blender video called `My
 1. **Copy your video into the video folder:**
    - Put `My Cool Edit.mp4` inside:
      `public/assets/video/`
-   - *(Tip: Export as H.264 `.mp4`, ideally under **25–40 MB** so it loads fast for visitors and stays well under GitHub's 100 MB file limit.)*
+   - *(Tip: Export as H.264 `.mp4`. Keep files ideally under **25–40 MB** so they stream fast for visitors. GitHub warns on files over **50 MB** and blocks files over **100 MB**.)*
 
 2. **Open `src/data/portfolio.ts`:**
    - Scroll down until you see `export const PROJECTS: ProjectItem[] = [` (around line 92).
-   - You will see existing project blocks wrapped in `{ ... },`.
+   - You will see existing project blocks (`'01'`, `'02'`, `'03'`) wrapped in `{ ... },`.
 
-3. **Copy & paste a new project block** right after `[` (or at the end before `];`):
+3. **Copy & paste a new project block** right before the closing `];` (don't forget the comma `,` after the previous project's `}`):
    ```ts
    {
-     id: '10',                                  // Next unique number ('10', '11', etc.)
+     id: '04',                                  // Next unique number ('04', '05', etc.)
      slug: 'my-cool-edit',                      // URL-friendly name (lowercase, hyphens only, no spaces)
      title: 'My Cool Edit',                     // Title shown on the card
      subtitle: 'AMV & kinetic typography study', // Short 1-line tagline
      discipline: 'motion',                      // Keep 'motion' so it appears under Motion & Video
      year: '2026',                              // Year created
-     role: 'Motion Graphics & Editing',         // Your role
-     client: 'Personal Project',                // Client name or 'Personal Project'
+     role: 'Motion Graphics, Editing & VFX',    // Your role
+     client: 'Personal Edit Showcase',          // Client name or 'Personal Edit Showcase'
      durationOrFormat: '00:30 · MP4 Video',     // Length & format shown in the popup
      accent: '#5eead4',                         // Highlight color
      featured: true,
-     tags: ['After Effects', 'Premiere Pro', 'Edit'], // Searchable tags (first 3 show on card)
+     tags: ['After Effects', 'Motion Edit', 'VFX'], // Searchable tags (first 3 show on card)
      description:
        'Write 1-2 sentences explaining the concept or vibe of your edit.',
      processNotes:
-       'Created in Adobe After Effects and cut in Adobe Premiere.',
+       'Edited and composited with Adobe After Effects and Adobe Premiere.',
      tools: ['Adobe After Effects', 'Adobe Premiere'],
      videoUrl: '/assets/video/My Cool Edit.mp4', // ★ EXACT filename inside public/assets/video/
      thumbnailTimeSec: 8,                       // ★ Timestamp (in seconds) for the card thumbnail!
@@ -200,7 +202,7 @@ Let's say you exported a new After Effects / Premiere / Blender video called `My
 2. Open **`src/data/portfolio.ts`** and add a `'visual'` project inside `PROJECTS`:
    ```ts
    {
-     id: '11',
+     id: '05',
      slug: 'cyber-poster-series',
      title: 'Cyber Poster Series',
      subtitle: 'Illustration & compositing study',
@@ -219,14 +221,14 @@ Let's say you exported a new After Effects / Premiere / Blender video called `My
          id: 'cp-01',
          title: 'Plate I — Main Composition',
          caption: 'Final graded artwork.',
-         plateKind: 'concrete-01',                 // Fallback tag (keep as-is)
+         plateKind: 'concrete-01',                   // Fallback tag (keep as-is)
          imageUrl: '/assets/images/cyber-poster.png', // ★ Your real image path!
          specs: '3840 × 2160 · Adobe Photoshop',
        },
      ],
    },
    ```
-   Visitors can click your card, switch between multiple plates, and click **Inspect 1.75x** to zoom and drag around the details.
+   Visitors can click your card, switch between multiple plates, and click **Inspect 1.75x** to zoom and drag around the details. *(Adding a `'visual'` project also automatically enables the **Visual & Stills** filter tab!)*
 
 ---
 
@@ -235,18 +237,29 @@ Let's say you exported a new After Effects / Premiere / Blender video called `My
 Open **`src/data/portfolio.ts`** and look at the top section (`ARTIST_PROFILE`, lines 3–82):
 - **`bio`**: Edit the text inside quotes `'...'`. Each line in the `[ ... ]` list becomes one paragraph.
 - **`toolkit`**: Add or remove pills under **Software & Skillsets** (e.g., `'Adobe After Effects'`, `'Blender'`, `'VFX'`).
-- **`email`**: Change `'hello@cjstudio.art'` to your real contact email.
+- **`email`**: Optional—leave blank (`''`) for DM-first inquiries via Instagram, or add CJ's real email (e.g. `'cj@gmail.com'`) to automatically show the email copy box and `mailto:` button in the Contact Drawer and Footer.
 - **`socials`**: Update any URL, `@handle`, label, or `note` (e.g., keeping your Art Instagram and Mograph Edits Instagram clearly separated).
 
 ---
 
-### D. How to Change Your Logo or Browser Tab Title
+### D. How to Change Your Logo, Social Link Preview, or Tab Title
 
-- **Logo Image:** Replace **`public/assets/images/CJLogo.png`** with a new square PNG named `CJLogo.png`. It automatically updates the browser tab icon, top navigation bar, About card, and footer.
-- **Browser Tab Title:** Open **`index.html`** and edit line 6:
-  ```html
-  <title>CJ-Kun</title>
-  ```
+- **Site Logo Image:** Replace **`public/assets/images/CJLogo.png`** with a new square PNG named `CJLogo.png`. It automatically updates the browser tab icon, top navigation bar, About card, and footer.
+- **Link Preview Image (Discord / Messenger / X):** Also replace **`public/assets/images/og-logo.png`** with a compressed `600×600` PNG version of your new logo so chat apps load the preview quickly.
+- **Browser Tab Title & Link Preview Text:** Open **`index.html`** and edit `<title>CJ-Kun</title>` or the `og:title` / `og:description` meta tags.
+
+---
+
+## Keyboard Shortcuts
+
+| Key | Action |
+| :--- | :--- |
+| `/` | Focus the work search bar (when 2+ works exist) |
+| `Esc` | Close the Studio Modal or Inquiry Drawer |
+| `←` / `→` | Switch to previous / next project inside the Studio Modal |
+| `Space` | Play / Pause video inside the Studio Video Player |
+| `M` | Mute / Unmute video |
+| `F` | Toggle Fullscreen video |
 
 ---
 
@@ -255,19 +268,23 @@ Open **`src/data/portfolio.ts`** and look at the top section (`ARTIST_PROFILE`, 
 | Layer | Technology |
 | :--- | :--- |
 | **Framework** | React 18 + TypeScript 5 |
-| **Build Tool** | Vite 6 |
+| **Build Tool** | Vite 6 + custom `socialMetaOriginPlugin` (auto-resolves Vercel URL for `og:image`) |
 | **Styling** | Modular CSS (`tokens.css`, `base.css`, `layout.css`, `components.css`) |
-| **Graphics & Media** | HTML5 `<video>` (fragment timestamp capture), HTML5 `<canvas>`, inline SVG |
-| **Audio** | Web Audio API (`AudioContext`, `OscillatorNode`, `AnalyserNode`) |
+| **Media & Graphics** | HTML5 `<video>`, offscreen `<canvas>` thumbnail capture, inline SVG |
+| **Audio & SFX** | Web Audio API (`sfxEngine.ts` tactile clicks + `audioEngine.ts` synth/FFT) |
 | **Icons** | `lucide-react` + custom geometric SVG marks (`SocialIcon.tsx`) |
 
 ---
 
-## Saving Updates to GitHub & Hosting Live
+## Uploading to GitHub & Hosting Live on Vercel
 
-### First-Time Upload to GitHub
-A `.gitignore` file is already included so `node_modules/` and `dist/` are safely ignored. Run these commands once in your project folder:
+### Option 1 — Using GitHub Desktop *(Recommended if You Prefer a Visual App)*
+1. Open **GitHub Desktop** → **File → Add local repository** → choose this project folder.
+2. Click **Create a repository** (`.gitignore` automatically excludes `node_modules/` and `dist/`).
+3. Click **Publish repository** to upload it to GitHub.
+4. Whenever you add new edits or artworks later, open GitHub Desktop, type a summary, and click **Commit to main** → **Push origin**.
 
+### Option 2 — Using Git in the Terminal
 ```bash
 git init
 git add .
@@ -276,18 +293,18 @@ git branch -M main
 git remote add origin https://github.com/<your-username>/<your-repo-name>.git
 git push -u origin main
 ```
-
-### Whenever You Add New Videos or Artworks Later
+Whenever you add new videos or artworks later:
 ```bash
 git add .
 git commit -m "Add new motion edit project"
 git push
 ```
 
-### Free Live Hosting (Vercel or Netlify)
-1. Sign in to [Vercel](https://vercel.com/) or [Netlify](https://www.netlify.com/) with your GitHub account.
-2. Import your portfolio repository.
-3. Keep the default Vite settings:
+### Live Hosting on Vercel
+1. Sign in to [Vercel](https://vercel.com/) with your GitHub account and import your repository.
+2. Keep the default Vite settings:
+   - **Framework Preset:** `Vite`
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-4. Click **Deploy**. Every time you run `git push`, your live website updates automatically!
+3. Click **Deploy**. Every time you push to GitHub, your live site updates automatically—and Vercel's domain is automatically injected into the Open Graph preview tags!
+   *(Tip: If Discord or Messenger cached an older link preview, test with `?v=2` at the end of your URL or refresh it on [opengraph.xyz](https://www.opengraph.xyz/).)*

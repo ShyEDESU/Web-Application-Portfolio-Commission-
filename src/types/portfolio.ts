@@ -82,7 +82,7 @@ export interface ArtistProfile {
   tagline: string;
   location: string;
   availability: string;
-  email: string;
+  email?: string;
   bio: string[];
   capabilities: {
     title: string;

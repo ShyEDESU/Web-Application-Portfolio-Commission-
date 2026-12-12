@@ -20,7 +20,7 @@ const TIMELINES = ['2–4 Weeks', '1–2 Months', 'Ongoing / Flexible'];
 
 export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [contactHandle, setContactHandle] = useState('');
   const [selectedScopes, setSelectedScopes] = useState<string[]>(['Motion Graphics & VFX']);
   const [timeline, setTimeline] = useState(TIMELINES[0]);
   const [brief, setBrief] = useState('');
@@ -28,6 +28,9 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
   const [submitted, setSubmitted] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedBrief, setCopiedBrief] = useState(false);
+
+  const hasEmail = Boolean(ARTIST_PROFILE.email?.trim());
+  const instagramChannels = ARTIST_PROFILE.socials.filter((s) => s.platform === 'instagram');
 
   useEffect(() => {
     if (!open) return;
@@ -53,7 +56,7 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
 
   const formattedBriefText = [
     `Project Inquiry for ${ARTIST_PROFILE.name}`,
-    `From: ${name.trim()} (${email.trim()})`,
+    `From: ${name.trim()} (${contactHandle.trim()})`,
     `Scope: ${selectedScopes.join(', ') || 'General Multimedia'}`,
     `Timeline: ${timeline}`,
     '',
@@ -61,11 +64,14 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
     brief.trim(),
   ].join('\n');
 
-  const mailtoHref = `mailto:${ARTIST_PROFILE.email}?subject=${encodeURIComponent(
-    `Project Inquiry — ${name.trim() || 'New Client'}`
-  )}&body=${encodeURIComponent(formattedBriefText)}`;
+  const mailtoHref = hasEmail
+    ? `mailto:${ARTIST_PROFILE.email}?subject=${encodeURIComponent(
+        `Project Inquiry — ${name.trim() || 'New Client'}`
+      )}&body=${encodeURIComponent(formattedBriefText)}`
+    : '';
 
   const handleCopyEmail = async () => {
+    if (!ARTIST_PROFILE.email) return;
     try {
       await navigator.clipboard.writeText(ARTIST_PROFILE.email);
       setCopiedEmail(true);
@@ -76,25 +82,31 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
     }
   };
 
-  const handleCopyBrief = async () => {
+  const handleCopyBrief = async (silent = false) => {
     try {
       await navigator.clipboard.writeText(formattedBriefText);
       setCopiedBrief(true);
-      onNotify('Formatted brief copied — ready to paste into DM or email');
-      window.setTimeout(() => setCopiedBrief(false), 2200);
+      if (!silent) {
+        onNotify('Formatted brief copied — ready to paste into DM');
+      }
+      window.setTimeout(() => setCopiedBrief(false), 2500);
+      return true;
     } catch {
-      onNotify('Select and copy the brief text manually.');
+      if (!silent) {
+        onNotify('Select and copy the brief text manually.');
+      }
+      return false;
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
       setError('Please enter your name or studio.');
       return;
     }
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Please enter a valid email address.');
+    if (!contactHandle.trim()) {
+      setError('Please enter your Instagram @handle or email so CJ can reply.');
       return;
     }
     if (!brief.trim()) {
@@ -103,7 +115,12 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
     }
     setError('');
     setSubmitted(true);
-    onNotify('Inquiry ready — send via email app or copy for DM.');
+    const copied = await handleCopyBrief(true);
+    onNotify(
+      copied
+        ? 'Brief copied! Pick an Instagram channel below to paste & DM.'
+        : 'Brief ready — send via Instagram DM.'
+    );
   };
 
   return (
@@ -137,21 +154,25 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
           </button>
         </div>
 
-        <div className="drawer-email-box">
-          <div>
-            <div className="spec-label">Direct Studio Email</div>
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.86rem' }}>
-              {ARTIST_PROFILE.email}
+        {hasEmail && (
+          <div className="drawer-email-box">
+            <div>
+              <div className="spec-label">Direct Studio Email</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.86rem' }}>
+                {ARTIST_PROFILE.email}
+              </div>
             </div>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={handleCopyEmail}>
+              {copiedEmail ? <Check size={14} /> : <Copy size={14} />}
+              <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
+            </button>
           </div>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={handleCopyEmail}>
-            {copiedEmail ? <Check size={14} /> : <Copy size={14} />}
-            <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
-          </button>
-        </div>
+        )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-          <div className="spec-label">Social Channels</div>
+          <div className="spec-label">
+            {hasEmail ? 'Social Channels' : 'Direct DM Channels · Fastest Reply'}
+          </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
             {ARTIST_PROFILE.socials.map((s) => (
               <a
@@ -173,29 +194,47 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
         {submitted ? (
           <div className="inquiry-success-card">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-              <h3 style={{ color: 'var(--accent-mint)' }}>Inquiry Ready to Send</h3>
+              <h3 style={{ color: 'var(--accent-mint)' }}>
+                {copiedBrief ? 'Brief Copied for DM' : 'Brief Ready to Send'}
+              </h3>
               <span className="tag-chip">{timeline}</span>
             </div>
 
             <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-              Send this brief directly in your email app or copy it to DM CJ on Instagram:
+              Your brief is formatted and copied. Open one of CJ&apos;s Instagram accounts below and paste it directly in DM:
             </p>
 
             <pre className="inquiry-preview-box">{formattedBriefText}</pre>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
-              <a href={mailtoHref} className="btn btn-primary btn-sm">
-                <Mail size={14} />
-                <span>Open in Email App</span>
-              </a>
+              {instagramChannels.map((ig) => (
+                <a
+                  key={ig.href}
+                  href={ig.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="btn btn-primary btn-sm"
+                >
+                  <SocialIcon platform="instagram" size={14} />
+                  <span>DM {ig.handle}</span>
+                  <ArrowUpRight size={13} />
+                </a>
+              ))}
+
+              {hasEmail && (
+                <a href={mailtoHref} className="btn btn-secondary btn-sm">
+                  <Mail size={14} />
+                  <span>Open Email App</span>
+                </a>
+              )}
 
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={handleCopyBrief}
+                onClick={() => void handleCopyBrief(false)}
               >
                 {copiedBrief ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copiedBrief ? 'Brief Copied' : 'Copy Brief for DM'}</span>
+                <span>{copiedBrief ? 'Copied' : 'Copy Brief'}</span>
               </button>
             </div>
 
@@ -277,17 +316,17 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
             </div>
 
             <div className="form-field">
-              <label htmlFor="contact-email" className="form-label">
-                Email
+              <label htmlFor="contact-handle" className="form-label">
+                Your @Handle or Email
               </label>
               <input
-                id="contact-email"
-                type="email"
+                id="contact-handle"
+                type="text"
                 className="form-input"
-                placeholder="alex@studio.com"
-                value={email}
+                placeholder="@alex.edits or alex@studio.com"
+                value={contactHandle}
                 onChange={(e) => {
-                  setEmail(e.target.value);
+                  setContactHandle(e.target.value);
                   if (error) setError('');
                 }}
               />
@@ -318,7 +357,7 @@ export function ContactDrawer({ open, onClose, onNotify }: ContactDrawerProps) {
 
             <button type="submit" className="btn btn-primary" style={{ marginTop: '0.25rem' }}>
               <Send size={15} />
-              <span>Prepare &amp; Send Inquiry</span>
+              <span>Copy Brief &amp; Open DM</span>
             </button>
           </form>
         )}
